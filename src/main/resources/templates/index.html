@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="ru">
+<head th:replace="~{fragments/layout :: head('Панель управления')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div class="page-head">
+        <div>
+            <h1>Панель управления</h1>
+            <div class="subtitle">Сводные показатели работы автосалона на текущую дату</div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <div class="cards">
+        <div class="card">
+            <div class="label">В наличии</div>
+            <div class="value" th:text="${stats.carsInStock}">0</div>
+            <div class="hint">автомобилей на складе</div>
+        </div>
+        <div class="card">
+            <div class="label">Забронировано</div>
+            <div class="value" th:text="${stats.carsReserved}">0</div>
+            <div class="hint">ожидают оформления</div>
+        </div>
+        <div class="card">
+            <div class="label">Продано</div>
+            <div class="value" th:text="${stats.carsSold}">0</div>
+            <div class="hint">автомобилей всего</div>
+        </div>
+        <div class="card">
+            <div class="label">Стоимость склада</div>
+            <div class="value" th:text="${#numbers.formatDecimal(stats.stockValue, 1, 'POINT', 0, 'COMMA')} + ' ₽'">0 ₽</div>
+            <div class="hint">по автомобилям в наличии</div>
+        </div>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <div class="label">Клиенты</div>
+            <div class="value" th:text="${stats.clients}">0</div>
+            <div class="hint">зарегистрировано в системе</div>
+        </div>
+        <div class="card">
+            <div class="label">Сделки за месяц</div>
+            <div class="value" th:text="${stats.monthDeals}">0</div>
+            <div class="hint">завершённых сделок</div>
+        </div>
+        <div class="card">
+            <div class="label">Выручка за месяц</div>
+            <div class="value" th:text="${#numbers.formatDecimal(stats.monthRevenue, 1, 'POINT', 0, 'COMMA')} + ' ₽'">0 ₽</div>
+            <div class="hint">по завершённым сделкам</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Журнал аудита</h2>
+        <p class="muted" th:if="${#lists.isEmpty(auditLog)}">
+            Записей пока нет. Журнал заполняется триггерами базы данных при изменении статусов автомобилей и оформлении сделок.
+        </p>
+        <table th:unless="${#lists.isEmpty(auditLog)}">
+            <thead>
+            <tr>
+                <th>Дата и время</th>
+                <th>Таблица</th>
+                <th>Операция</th>
+                <th>Запись</th>
+                <th>Было</th>
+                <th>Стало</th>
+                <th>Пользователь</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="entry : ${auditLog}">
+                <td th:text="${#temporals.format(entry.changedAt, 'dd.MM.yyyy HH:mm:ss')}">—</td>
+                <td th:text="${entry.tableName}">car</td>
+                <td th:text="${entry.operation}">UPDATE</td>
+                <td th:text="${entry.recordId}">1</td>
+                <td th:text="${entry.oldValue} ?: '—'">—</td>
+                <td th:text="${entry.newValue} ?: '—'">—</td>
+                <td th:text="${entry.changedBy} ?: '—'">—</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

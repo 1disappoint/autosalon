@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: autosalon
+  profiles:
+    active: ${AUTOSALON_PROFILE:postgres}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Novosibirsk
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  thymeleaf:
+    cache: false
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8084
+  error:
+    include-message: always
+
+autosalon:
+  db:
+    use-stored-procedures: true
+
+logging:
+  level:
+    org.flywaydb: INFO
+    org.hibernate.SQL: WARN
+
+---
+spring:
+  config:
+    activate:
+      on-profile: postgres
+  datasource:
+    url: jdbc:postgresql://localhost:5433/autosalon
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 5000

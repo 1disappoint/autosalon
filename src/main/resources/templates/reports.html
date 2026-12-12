@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/layout :: head('Отчёты')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div class="page-head">
+        <div>
+            <h1>Отчёты</h1>
+            <div class="subtitle">Аналитика продаж и состояние склада</div>
+        </div>
+        <div class="month-nav">
+            <a class="btn btn-secondary btn-small" th:href="@{/reports(month=${#temporals.format(prevMonth.atDay(1), 'yyyy-MM')})}">← Предыдущий</a>
+            <span class="current" th:text="${monthTitle}">декабрь 2026</span>
+            <a class="btn btn-secondary btn-small" th:href="@{/reports(month=${#temporals.format(nextMonth.atDay(1), 'yyyy-MM')})}">Следующий →</a>
+        </div>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <div class="label">Сделок за месяц</div>
+            <div class="value" th:text="${monthDeals}">0</div>
+            <div class="hint">завершённых</div>
+        </div>
+        <div class="card">
+            <div class="label">Выручка</div>
+            <div class="value" th:text="${#numbers.formatDecimal(monthRevenue, 1, 'POINT', 0, 'COMMA')} + ' ₽'">0 ₽</div>
+            <div class="hint">сумма по завершённым сделкам</div>
+        </div>
+        <div class="card">
+            <div class="label">Средний чек</div>
+            <div class="value" th:text="${#numbers.formatDecimal(monthAverage, 1, 'POINT', 0, 'COMMA')} + ' ₽'">0 ₽</div>
+            <div class="hint">на одну сделку</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Продажи по дням</h2>
+        <p class="muted" th:if="${#lists.isEmpty(daily)}">За выбранный месяц завершённых сделок нет</p>
+        <table th:unless="${#lists.isEmpty(daily)}">
+            <thead>
+            <tr>
+                <th>Дата</th>
+                <th class="num">Сделок</th>
+                <th class="num">Выручка, ₽</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${daily}">
+                <td th:text="${#temporals.format(row.saleDate, 'dd.MM.yyyy')}">01.12.2026</td>
+                <td class="num" th:text="${row.deals}">1</td>
+                <td class="num" th:text="${#numbers.formatDecimal(row.revenue, 1, 'POINT', 0, 'COMMA')}">0</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel">
+        <h2>Продажи по моделям</h2>
+        <p class="muted" th:if="${#lists.isEmpty(models)}">За выбранный месяц данных нет</p>
+        <table th:unless="${#lists.isEmpty(models)}">
+            <thead>
+            <tr>
+                <th>Модель</th>
+                <th class="num">Сделок</th>
+                <th class="num">Выручка, ₽</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${models}">
+                <td th:text="${row.title()}">Toyota Camry</td>
+                <td class="num" th:text="${row.deals}">1</td>
+                <td class="num" th:text="${#numbers.formatDecimal(row.revenue, 1, 'POINT', 0, 'COMMA')}">0</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel">
+        <h2>Состояние склада</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Статус</th>
+                <th class="num">Автомобилей</th>
+                <th class="num">Стоимость, ₽</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${stock}">
+                <td th:text="${row.statusLabel}">в наличии</td>
+                <td class="num" th:text="${row.cars}">0</td>
+                <td class="num" th:text="${#numbers.formatDecimal(row.totalPrice, 1, 'POINT', 0, 'COMMA')}">0</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(stock)}">
+                <td colspan="3" class="empty">Данных нет</td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="form-actions">
+            <button class="btn btn-secondary" type="button" onclick="window.print()">Печать отчёта</button>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

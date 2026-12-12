@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход — Автосалон «Прайм Моторс»</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="login-page">
+    <div class="login-card">
+        <h1>Автосалон «Прайм Моторс»</h1>
+        <p class="subtitle">Информационная система учёта автомобилей и сделок</p>
+
+        <div class="alert alert-error" th:if="${param.error}">
+            Неверное имя пользователя или пароль
+        </div>
+        <div class="alert alert-success" th:if="${param.logout}">
+            Вы вышли из системы
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="field">
+                <label for="username">Имя пользователя</label>
+                <input type="text" id="username" name="username" autocomplete="username" required autofocus>
+            </div>
+            <div class="field">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required>
+            </div>
+            <button class="btn" type="submit">Войти</button>
+        </form>
+
+        <div class="login-hint">
+            Демонстрационные учётные записи: admin / admin123 (администратор),
+            manager / manager123 (менеджер), viewer / viewer123 (просмотр)
+        </div>
+    </div>
+</div>
+</body>
+</html>

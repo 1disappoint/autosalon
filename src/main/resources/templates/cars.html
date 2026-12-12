@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="ru">
+<head th:replace="~{fragments/layout :: head('Автомобили')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div class="page-head">
+        <div>
+            <h1>Автомобили</h1>
+            <div class="subtitle">Склад автосалона: наличие, резервы и проданные автомобили</div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <div class="filters">
+        <a th:href="@{/cars}" th:classappend="${selectedStatus == null} ? 'active'">Все</a>
+        <a th:each="status : ${statuses}"
+           th:href="@{/cars(status=${status})}"
+           th:classappend="${selectedStatus != null and selectedStatus.name() == status.name()} ? 'active'"
+           th:text="${status.label}">статус</a>
+    </div>
+
+    <div class="panel">
+        <table>
+            <thead>
+            <tr>
+                <th>VIN</th>
+                <th>Марка и модель</th>
+                <th>Цвет</th>
+                <th class="num">Год</th>
+                <th class="num">Пробег, км</th>
+                <th class="num">Цена, ₽</th>
+                <th>Статус</th>
+                <th class="num">Дней на складе</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="car : ${cars}">
+                <td class="muted" th:text="${car.vin}">VIN</td>
+                <td th:text="${car.title()}">Toyota Camry</td>
+                <td th:text="${car.color} ?: '—'">—</td>
+                <td class="num" th:text="${car.productionYear}">2023</td>
+                <td class="num" th:text="${#numbers.formatInteger(car.mileageKm, 0, 'POINT')}">15 000</td>
+                <td class="num" th:text="${#numbers.formatDecimal(car.price, 1, 'POINT', 0, 'COMMA')}">2 890 000</td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${'badge-' + #strings.toLowerCase(#strings.replace(car.status, '_', '-'))}"
+                          th:text="${car.statusLabel}">в наличии</span>
+                </td>
+                <td class="num" th:text="${car.daysInStock} ?: '—'">12</td>
+                <td>
+                    <form class="inline" th:if="${car.status.name() != 'SOLD'}"
+                          sec:authorize="hasAnyRole('ADMIN','MANAGER')"
+                          th:action="@{'/cars/' + ${car.id} + '/status'}" method="post">
+                        <select name="status">
+                            <option th:each="status : ${statuses}"
+                                    th:if="${status.name() != 'SOLD'}"
+                                    th:value="${status}"
+                                    th:text="${status.label}"
+                                    th:selected="${status.name() == car.status.name()}">статус</option>
+                        </select>
+                        <button class="btn btn-small btn-secondary" type="submit">Изменить</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(cars)}">
+                <td colspan="9" class="empty">Автомобили не найдены</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel" sec:authorize="hasAnyRole('ADMIN','MANAGER')">
+        <h2>Добавить автомобиль на склад</h2>
+        <form th:action="@{/cars}" method="post">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="vin">VIN</label>
+                    <input type="text" id="vin" name="vin" maxlength="17" required placeholder="17 символов">
+                </div>
+                <div class="field">
+                    <label for="modelId">Модель</label>
+                    <select id="modelId" name="modelId" required>
+                        <option th:each="model : ${models}" th:value="${model.id}"
+                                th:text="${model.title}">Toyota Camry</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="supplierId">Поставщик</label>
+                    <select id="supplierId" name="supplierId">
+                        <option value="">— не указан —</option>
+                        <option th:each="supplier : ${suppliers}" th:value="${supplier.id}"
+                                th:text="${supplier.name}">Поставщик</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="color">Цвет</label>
+                    <input type="text" id="color" name="color" maxlength="30">
+                </div>
+                <div class="field">
+                    <label for="productionYear">Год выпуска</label>
+                    <input type="number" id="productionYear" name="productionYear" min="1950" max="2100" required>
+                </div>
+                <div class="field">
+                    <label for="mileageKm">Пробег, км</label>
+                    <input type="number" id="mileageKm" name="mileageKm" min="0" value="0" required>
+                </div>
+                <div class="field">
+                    <label for="price">Цена, ₽</label>
+                    <input type="number" id="price" name="price" min="1" step="0.01" required>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn" type="submit">Добавить</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

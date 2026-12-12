@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="ru">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' — Автосалон «Прайм Моторс»'">Автосалон</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<header th:fragment="header" class="topbar">
+    <div class="topbar-inner">
+        <a class="logo" th:href="@{/}">
+            <span class="logo-mark">ПМ</span>
+            <span class="logo-text">Автосалон «Прайм Моторс»</span>
+        </a>
+        <nav class="main-nav">
+            <a th:href="@{/}" th:classappend="${activePage == 'dashboard'} ? 'active'">Панель</a>
+            <a th:href="@{/cars}" th:classappend="${activePage == 'cars'} ? 'active'">Автомобили</a>
+            <a th:href="@{/clients}" th:classappend="${activePage == 'clients'} ? 'active'">Клиенты</a>
+            <a th:href="@{/sales}" th:classappend="${activePage == 'sales'} ? 'active'">Сделки</a>
+            <a th:href="@{/reports}" th:classappend="${activePage == 'reports'} ? 'active'">Отчёты</a>
+        </nav>
+        <div class="user-box">
+            <span class="user-name" sec:authentication="name">user</span>
+            <span class="user-role" sec:authentication="principal.authorities">ROLE</span>
+            <form th:action="@{/logout}" method="post">
+                <button class="btn btn-link" type="submit">Выйти</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<div th:fragment="messages">
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+    <div class="alert alert-error" th:if="${errors}">
+        <ul>
+            <li th:each="item : ${errors}" th:text="${item}"></li>
+        </ul>
+    </div>
+</div>
+
+<footer th:fragment="footer" class="footer">
+    <span>Информационная система автосалона</span>
+    <span>Учебная практика ПМ.11, НГУЭУ, 2026</span>
+</footer>
+
+</body>
+</html>

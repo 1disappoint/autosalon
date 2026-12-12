@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: autosalon-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: autosalon
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      TZ: Asia/Novosibirsk
+    ports:
+      - "5433:5432"
+    volumes:
+      - autosalon_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d autosalon"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  autosalon_pgdata:

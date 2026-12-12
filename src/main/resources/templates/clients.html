@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="ru">
+<head th:replace="~{fragments/layout :: head('Клиенты')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div class="page-head">
+        <div>
+            <h1>Клиенты</h1>
+            <div class="subtitle">База покупателей автосалона</div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <div class="panel">
+        <form class="filters" th:action="@{/clients}" method="get">
+            <input type="text" name="q" th:value="${query}" placeholder="Поиск по фамилии, имени или телефону"
+                   style="max-width: 420px">
+            <button class="btn btn-secondary" type="submit">Найти</button>
+            <a th:href="@{/clients}" class="muted">Сбросить</a>
+        </form>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ФИО</th>
+                <th>Телефон</th>
+                <th>Электронная почта</th>
+                <th>Паспорт</th>
+                <th>Дата рождения</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="client : ${clients}">
+                <td th:text="${client.fullName}">Иванов Иван Иванович</td>
+                <td th:text="${client.phone}">+7 913 111 22 33</td>
+                <td th:text="${client.email} ?: '—'">—</td>
+                <td th:text="${client.passportSeries != null ? client.passportSeries + ' ' + client.passportNumber : '—'}">—</td>
+                <td th:text="${client.birthDate != null ? #temporals.format(client.birthDate, 'dd.MM.yyyy') : '—'}">—</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(clients)}">
+                <td colspan="5" class="empty">Клиенты не найдены</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel" sec:authorize="hasAnyRole('ADMIN','MANAGER')">
+        <h2>Зарегистрировать клиента</h2>
+        <form th:action="@{/clients}" method="post">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="lastName">Фамилия</label>
+                    <input type="text" id="lastName" name="lastName" required>
+                </div>
+                <div class="field">
+                    <label for="firstName">Имя</label>
+                    <input type="text" id="firstName" name="firstName" required>
+                </div>
+                <div class="field">
+                    <label for="middleName">Отчество</label>
+                    <input type="text" id="middleName" name="middleName">
+                </div>
+                <div class="field">
+                    <label for="phone">Телефон</label>
+                    <input type="text" id="phone" name="phone" required placeholder="+79131112233">
+                </div>
+                <div class="field">
+                    <label for="email">Электронная почта</label>
+                    <input type="email" id="email" name="email">
+                </div>
+                <div class="field">
+                    <label for="passportSeries">Серия паспорта</label>
+                    <input type="text" id="passportSeries" name="passportSeries" maxlength="4">
+                </div>
+                <div class="field">
+                    <label for="passportNumber">Номер паспорта</label>
+                    <input type="text" id="passportNumber" name="passportNumber" maxlength="6">
+                </div>
+                <div class="field">
+                    <label for="birthDate">Дата рождения</label>
+                    <input type="date" id="birthDate" name="birthDate">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn" type="submit">Зарегистрировать</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

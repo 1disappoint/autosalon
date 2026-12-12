@@ -1,0 +1,22 @@
+# Сборка и артефакты
+target/
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# Журналы и локальные данные
+run.log
+run.err.log
+data/
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# ОС
+Thumbs.db
+.DS_Store
